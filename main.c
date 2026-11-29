@@ -41,6 +41,8 @@ typedef struct event {
  */
 int is_duplicate(const Event *ptrbuffer, int count, Event current);
 int archive_events(const Event *ptrbuffer, int count);
+static int flush_buffer(const Event *ptrbuffer, int *ptrcount,
+	int *ptrduplicate_count, int *ptrarchived_count);
 static int parse_event(const char *ptrline, Event *ptrevent);
 static int parse_int_field(const char *ptrstart, const char *ptrend,
 	int *ptrvalue);
@@ -75,13 +77,22 @@ int main (void)
 		if (line[0] == '\n') {
 			break;
 		}
-		if (strchr(line, '\n') == NULL && !feof(stdin)) {
-			while ((next_char = getchar()) != '\n' && next_char != EOF) {
-				/* Пропускаем остаток слишком длинного сообщения. */
+				if (strchr(line, '\n') == NULL && !feof(stdin)) {
+			next_char = getchar();
+			if (ferror(stdin)) {
+				break;
 			}
-			invalid_count++;
-			puts("Сообщение слишком длинное.");
-			continue;
+			if (next_char != '\n' && next_char != EOF) {
+				while ((next_char = getchar()) != '\n' && next_char != EOF) {
+					/* Пропускаем остаток слишком длинного сообщения. */
+				}
+				if (ferror(stdin)) {
+					break;
+				}
+				invalid_count++;
+				puts("Сообщение слишком длинное.");
+				continue;
+			}
 		}
 		if (strcmp(line, "/help\n") == 0 ||
 			strcmp(line, "/help") == 0) {
@@ -156,32 +167,28 @@ int main (void)
 		printf("Узел: %s\n", current.node);
 		printf("Количество входов: %d\n", current.logins);
 		printf("Неудачные попытки: %d\n", current.failures);
-		if (buffer_count >= ARCHIVE_LIMIT) {
-			written_count = archive_events(buffer, buffer_count);
+				if (buffer_count >= ARCHIVE_LIMIT) {
+			written_count = flush_buffer(buffer, &buffer_count,
+				&duplicate_count, &archived_count);
 			if (written_count < 0) {
 				puts("Не удалось записать данные в архив.");
 				return 1;
 			}
-		duplicate_count += buffer_count - written_count;
-		archived_count += written_count;
-		buffer_count = 0;
 			printf("В архив записано записей: %d\n", written_count);
-		}		
+		}
 	}
 
 	if (ferror(stdin)) {
 		puts("Не удалось прочитать сообщение.");
 		return 1;
 	}
-	if (buffer_count > 0) {
-		written_count = archive_events(buffer, buffer_count);
-		if (written_count < 0) {
-			puts("Не удалось сохранить оставшиеся записи в архив.");
-			return 1;
-		}
-		duplicate_count += buffer_count - written_count;
-		archived_count += written_count;
-		buffer_count = 0;
+	written_count = flush_buffer(buffer, &buffer_count,
+		&duplicate_count, &archived_count);
+	if (written_count < 0) {
+		puts("Не удалось сохранить оставшиеся записи в архив.");
+		return 1;
+	}
+	if (written_count > 0) {
 		puts("Оставшиеся записи сохранены в архив.");
 	}
 
@@ -322,4 +329,31 @@ int archive_events(const Event *ptrbuffer, int count) {
 	}
 
 	return unique_count;
+}
+
+/*
+ * Записывает накопленные события из ptrbuffer.
+ * ptrcount указывает на число событий в буфере.
+ * После успешной записи обновляет счётчики по указателям
+ * ptrduplicate_count и ptrarchived_count и сбрасывает *ptrcount в 0.
+ * Возвращает число записанных событий, 0 для пустого буфера
+ * или -1 при ошибке работы с архивом.
+ */
+static int flush_buffer(const Event *ptrbuffer, int *ptrcount,
+	int *ptrduplicate_count, int *ptrarchived_count) {
+	int written_count;	/* Число записей, сохранённых в архив. */
+
+	if (*ptrcount == 0) {
+		return 0;
+	}
+
+	written_count = archive_events(ptrbuffer, *ptrcount);
+	if (written_count < 0) {
+		return -1;
+	}
+
+	*ptrduplicate_count += *ptrcount - written_count;
+	*ptrarchived_count += written_count;
+	*ptrcount = 0;
+	return written_count;
 }
