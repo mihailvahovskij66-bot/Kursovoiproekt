@@ -136,6 +136,11 @@ int main (void)
 			puts("Неверный формат сообщения.");
 			continue;
 		}
+		if (current.h < 0 || current.h > MAX_HOUR) {
+			invalid_count++;
+			printf("Час должен быть от 0 до %d.\n", MAX_HOUR);
+			continue;
+		}		
 		if (current.m < 0 || current.m > MAX_MINUTE) {
 			invalid_count++;
 			puts("Минута должна быть от 0 до 59.");
