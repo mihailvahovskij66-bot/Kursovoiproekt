@@ -165,13 +165,6 @@ int main (void)
 		buffer[buffer_count] = current;
 		buffer_count++;
 		printf("Записей в буфере: %d из %d\n", buffer_count, BUFFER_SIZE);
-
-		printf("Вы ввели: %s", line);
-		printf("Час: %d\n", current.h);
-		printf("Минута: %d\n", current.m);
-		printf("Узел: %s\n", current.node);
-		printf("Количество входов: %d\n", current.logins);
-		printf("Неудачные попытки: %d\n", current.failures);
 				if (buffer_count >= ARCHIVE_LIMIT) {
 			written_count = flush_buffer(buffer, &buffer_count,
 				&duplicate_count, &archived_count);
@@ -200,13 +193,7 @@ int main (void)
 	printf("Получено записей: %d\n", received_count);
 	printf("Отброшено дубликатов: %d\n", duplicate_count);
 	printf("Записано в архив: %d\n", archived_count);
-	puts("Записи, оставшиеся в буфере:");
 	printf("Некорректных сообщений: %d\n", invalid_count);
-	for (i = 0; i < buffer_count; i++) {
-		printf("%02d:%02d %s %d %d\n",
-			buffer[i].h, buffer[i].m, buffer[i].node,
-			buffer[i].logins, buffer[i].failures);
-	}
 
 	return 0;
 }
