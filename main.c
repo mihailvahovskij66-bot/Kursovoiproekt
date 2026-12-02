@@ -47,20 +47,25 @@ static int parse_event(const char *ptrline, Event *ptrevent);
 static int parse_int_field(const char *ptrstart, const char *ptrend,
 	int *ptrvalue);
 
-int main (void)
-{
+/*
+ * Читает сообщения, наполняет буфер, сохраняет события в архив
+ * и выводит итоговую статистику.
+ * Параметров нет. Возвращает 0 при успехе и 1 при ошибке ввода
+ * или при ошибке записи в архив.
+ */
+int main(void) {
 	char line[LINE_SIZE];		/* Строка сообщения. */
 	Event current;			/* Текущая запись. */
-	int next_char;			/* Остаток слишком длинной строки. */
-
-	Event buffer[BUFFER_SIZE];	/* Буфер записей сервера. */
-	int buffer_count = 0;
-	int received_count = 0;
-	int duplicate_count = 0;		/* Количество отброшенных дубликатов. */		/* Количество полученных корректных записей. */		/* Количество записей в буфере. */
+	int next_char;			/* Следующий символ входного потока. */
+	Event buffer[BUFFER_SIZE];	/* Записи текущей партии. */
+	int buffer_count = 0;		/* Записи в текущем буфере. */
+	int received_count = 0;		/* Полученные корректные записи. */
+	int duplicate_count = 0;	/* Отброшенные дубликаты. */
 	int i;
-	int written_count;		/* Результат записи буфера в архив. */
-	int archived_count = 0;		/* Записано в архив за текущий запуск. */
-	int invalid_count = 0;		/* Количество некорректных сообщений. */
+	int written_count;		/* Результат записи партии. */
+	int archived_count = 0;		/* Записи в архиве за текущий запуск. */
+	int invalid_count = 0;		/* Некорректные сообщения. */
+
 	
 	system("chcp 65001 > nul");
 	puts("Здравствуйте!");
