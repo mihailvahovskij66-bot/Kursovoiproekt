@@ -6,17 +6,19 @@
  * сохраняет записи в архив и выводит статистику.
  */
 
+#ifdef _MSC_VER
 #define _CRT_SECURE_NO_WARNINGS
-#define ARCHIVE_FILE "archive.txt"
-#define MAX_HOUR 23
-#define MAX_MINUTE 59
+#endif
+
 #include <errno.h>
 #include <limits.h>
 #include <stdio.h>
-#include <string.h>
-#include <locale.h>
 #include <stdlib.h>
+#include <string.h>
 
+#define ARCHIVE_FILE "archive.txt"
+#define MAX_HOUR 23
+#define MAX_MINUTE 59
 #define BUFFER_SIZE 10
 #define NODE_SIZE 32
 #define LINE_SIZE 128
