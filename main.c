@@ -84,7 +84,7 @@ int main(void) {
 		if (line[0] == '\n') {
 			break;
 		}
-				if (strchr(line, '\n') == NULL && !feof(stdin)) {
+		if (strchr(line, '\n') == NULL && !feof(stdin)) {
 			next_char = getchar();
 			if (ferror(stdin)) {
 				break;
@@ -138,7 +138,7 @@ int main(void) {
 			continue;
 		}
 
-				if (!parse_event(line, &current)) {
+		if (!parse_event(line, &current)) {
 			invalid_count++;
 			puts("Неверный формат сообщения.");
 			continue;
@@ -172,7 +172,7 @@ int main(void) {
 		buffer[buffer_count] = current;
 		buffer_count++;
 		printf("Записей в буфере: %d из %d\n", buffer_count, BUFFER_SIZE);
-				if (buffer_count >= ARCHIVE_LIMIT) {
+		if (buffer_count >= ARCHIVE_LIMIT) {
 			written_count = flush_buffer(buffer, &buffer_count,
 				&duplicate_count, &archived_count);
 			if (written_count < 0) {
