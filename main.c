@@ -39,6 +39,13 @@ static int flush_buffer(const Event *ptrbuffer, int *ptrcount,
 static int parse_event(const char *ptrline, Event *ptrevent);
 static int parse_int_field(const char *ptrstart, const char *ptrend,
 	int *ptrvalue);
+
+/*
+ * Принимает сообщения и команды из стандартного потока ввода.
+ * Проверяет записи и архивирует буфер при заполнении на 80% и
+ * при завершении ввода. Выводит статистику текущего запуска.
+ * Параметров нет. Возвращает 0 при успехе, 1 при ошибке ввода или записи.
+ */
 int main(void) {
 	char line[LINE_SIZE];		
 	Event current;			
@@ -187,6 +194,13 @@ int main(void) {
 
 	return 0;
 }
+
+/*
+ * Разбирает строку ptrline и заполняет запись по указателю ptrevent.
+ * Спецификаторы %n в sscanf отмечают границы полей. По этим границам
+ * проверяются целые числа и длина имени узла.
+ * Возвращает 1 при успешном разборе, 0 при нарушении формата.
+ */
 static int parse_event(const char *ptrline, Event *ptrevent) {
 	int time_end;		
 	int node_start;		
@@ -228,6 +242,12 @@ static int parse_event(const char *ptrline, Event *ptrevent) {
 }
 
 
+/*
+ * Преобразует поле от ptrstart до ptrend (не включая ptrend) в int.
+ * Проверяет, что strtol прочитала поле целиком и число помещается в int.
+ * При успехе записывает результат по указателю ptrvalue и возвращает 1.
+ * При ошибке возвращает 0.
+ */
 static int parse_int_field(const char *ptrstart, const char *ptrend,
 	int *ptrvalue) {
 	char *ptrtail;	
@@ -244,6 +264,11 @@ static int parse_int_field(const char *ptrstart, const char *ptrend,
 	return 1;
 }
 
+/*
+ * Проверяет запись current среди count записей массива ptrbuffer.
+ * Возвращает 1, если совпадают имя узла и число неудачных попыток
+ * входа. Если совпадений нет, возвращает 0.
+ */
 int is_duplicate(const Event *ptrbuffer, int count, Event current) {
 	int i;
 
@@ -257,6 +282,12 @@ int is_duplicate(const Event *ptrbuffer, int count, Event current) {
 	return 0;
 }
 
+/*
+ * Отбирает уникальные записи среди count элементов массива ptrbuffer.
+ * Сохраняет первое событие для каждого сочетания узла и числа неудачных
+ * попыток входа. Дописывает результат в файл archive.txt.
+ * Возвращает число записанных событий или -1 при ошибке работы с файлом.
+ */
 int archive_events(const Event *ptrbuffer, int count) {
 	Event unique_events[BUFFER_SIZE];	
 	int unique_count = 0;			
@@ -291,6 +322,13 @@ int archive_events(const Event *ptrbuffer, int count) {
 	return unique_count;
 }
 
+/*
+ * Архивирует записи из ptrbuffer. Указатель ptrcount задаёт их количество.
+ * После успеха обновляет счётчики по указателям ptrduplicate_count
+ * и ptrarchived_count и сбрасывает количество записей в буфере до нуля.
+ * Возвращает число записанных событий, 0 для пустого буфера,
+ * -1 при ошибке архивации.
+ */
 static int flush_buffer(const Event *ptrbuffer, int *ptrcount,
 	int *ptrduplicate_count, int *ptrarchived_count) {
 	int written_count;	
