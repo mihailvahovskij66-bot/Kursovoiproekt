@@ -59,7 +59,7 @@ int main(void) {
 	int archived_count = 0;		
 	int invalid_count = 0;		
 
-	
+	system("chcp 65001 > nul");
 	puts("Здравствуйте!");
 	puts("Программа обрабатывает записи сервера авторизации.");
 	puts("Для завершения нажмите Enter на пустой строке.");
