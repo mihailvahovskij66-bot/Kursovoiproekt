@@ -26,21 +26,12 @@
 #define FULL_PERCENT 100
 #define ARCHIVE_LIMIT (BUFFER_SIZE * ARCHIVE_PERCENT / FULL_PERCENT)
 typedef struct event {
-	int h;				/* Час события. */
-	int m;				/* Минута события. */
-	char node[NODE_SIZE];		/* Название узла. */
-	int logins;			/* Количество входов. */
-	int failures;			/* Неудачные попытки входа. */
+	int h;				
+	int m;				
+	char node[NODE_SIZE];		
+	int logins;			
+	int failures;			
 } Event;
-/*
- * Проверяет наличие дубликата в текущем буфере.
- * ptrbuffer - массив сохранённых записей.
- * count - количество записей в буфере.
- * current - новая запись для проверки.
- * Последовательно сравнивает поля node и failures.
- * Возвращает 1, если найдена запись с совпадающими полями.
- * Возвращает 0, если дубликат отсутствует.
- */
 int is_duplicate(const Event *ptrbuffer, int count, Event current);
 int archive_events(const Event *ptrbuffer, int count);
 static int flush_buffer(const Event *ptrbuffer, int *ptrcount,
@@ -48,25 +39,18 @@ static int flush_buffer(const Event *ptrbuffer, int *ptrcount,
 static int parse_event(const char *ptrline, Event *ptrevent);
 static int parse_int_field(const char *ptrstart, const char *ptrend,
 	int *ptrvalue);
-
-/*
- * Читает сообщения, наполняет буфер, сохраняет события в архив
- * и выводит итоговую статистику.
- * Параметров нет. Возвращает 0 при успехе и 1 при ошибке ввода
- * или при ошибке записи в архив.
- */
 int main(void) {
-	char line[LINE_SIZE];		/* Строка сообщения. */
-	Event current;			/* Текущая запись. */
-	int next_char;			/* Следующий символ входного потока. */
-	Event buffer[BUFFER_SIZE];	/* Записи текущей партии. */
-	int buffer_count = 0;		/* Записи в текущем буфере. */
-	int received_count = 0;		/* Полученные корректные записи. */
-	int duplicate_count = 0;	/* Отброшенные дубликаты. */
+	char line[LINE_SIZE];		
+	Event current;			
+	int next_char;			
+	Event buffer[BUFFER_SIZE];	
+	int buffer_count = 0;		
+	int received_count = 0;		
+	int duplicate_count = 0;	
 	int i;
-	int written_count;		/* Результат записи партии. */
-	int archived_count = 0;		/* Записи в архиве за текущий запуск. */
-	int invalid_count = 0;		/* Некорректные сообщения. */
+	int written_count;		
+	int archived_count = 0;		
+	int invalid_count = 0;		
 
 	
 	system("chcp 65001 > nul");
@@ -204,24 +188,17 @@ int main(void) {
 
 	return 0;
 }
-/*
- * Разбирает строку ptrline и заполняет запись ptrevent.
- * Проверяет число полей, разделители и длину имени узла.
- * Возвращает 1 при успехе или 0 при ошибке разбора.
- */
 static int parse_event(const char *ptrline, Event *ptrevent) {
-	int time_end;		/* Конец поля времени. */
-	int node_start;		/* Начало имени узла. */
-	int node_end;		/* Конец имени узла. */
-	int logins_start;	/* Начало поля logins. */
-	int logins_end;		/* Конец поля logins. */
-	int failures_start;	/* Начало поля failures. */
-	int failures_end;	/* Конец поля failures. */
-	int consumed = 0;	/* Длина разобранной части строки. */
-	const char *ptrcolon;	/* Двоеточие между часом и минутой. */
-	size_t node_length;	/* Длина имени узла. */
-
-	/* %*s пропускает поле целиком, а %n сохраняет позицию в строке. */
+	int time_end;		
+	int node_start;		
+	int node_end;		
+	int logins_start;	
+	int logins_end;		
+	int failures_start;	
+	int failures_end;	
+	int consumed = 0;	
+	const char *ptrcolon;	
+	size_t node_length;	
 	(void)sscanf(ptrline, "%*s%n %n%*s%n %n%*s%n %n%*s%n %n",
 		&time_end, &node_start, &node_end, &logins_start, &logins_end,
 		&failures_start, &failures_end, &consumed);
@@ -251,15 +228,11 @@ static int parse_event(const char *ptrline, Event *ptrevent) {
 	return 1;
 }
 
-/*
- * Разбирает целое число от ptrstart до позиции ptrend.
- * При успехе сохраняет значение через ptrvalue и возвращает 1.
- * Возвращает 0 при неверном формате или выходе за диапазон int.
- */
+
 static int parse_int_field(const char *ptrstart, const char *ptrend,
 	int *ptrvalue) {
-	char *ptrtail;	/* Первый символ после разобранного числа. */
-	long value;	/* Число до проверки диапазона int. */
+	char *ptrtail;	
+	long value;	
 
 	errno = 0;
 	value = strtol(ptrstart, &ptrtail, 10);
@@ -272,12 +245,6 @@ static int parse_int_field(const char *ptrstart, const char *ptrend,
 	return 1;
 }
 
-/*
- * Проверяет, есть ли дубликат в текущем буфере.
- * ptrbuffer - массив записей, count - количество записей в нём.
- * current - запись, которую нужно проверить.
- * Возвращает 1 при совпадении node и failures, иначе 0.
- */
 int is_duplicate(const Event *ptrbuffer, int count, Event current) {
 	int i;
 
@@ -290,16 +257,11 @@ int is_duplicate(const Event *ptrbuffer, int count, Event current) {
 
 	return 0;
 }
-/*
- * Отбирает уникальные события и дописывает их в файл ARCHIVE_FILE.
- * ptrbuffer - массив событий, count - количество событий в массиве.
- * Для каждой пары node и failures сохраняет первое событие.
- * Возвращает число записанных событий или -1 при ошибке работы с файлом.
- */
+
 int archive_events(const Event *ptrbuffer, int count) {
-	Event unique_events[BUFFER_SIZE];	/* Записи для архива. */
-	int unique_count = 0;			/* Число уникальных записей. */
-	FILE *ptrarchive;			/* Файл архива. */
+	Event unique_events[BUFFER_SIZE];	
+	int unique_count = 0;			
+	FILE *ptrarchive;			
 	int i;
 
 	for (i = 0; i < count; i++) {
@@ -330,17 +292,9 @@ int archive_events(const Event *ptrbuffer, int count) {
 	return unique_count;
 }
 
-/*
- * Записывает накопленные события из ptrbuffer.
- * ptrcount указывает на число событий в буфере.
- * После успешной записи обновляет счётчики по указателям
- * ptrduplicate_count и ptrarchived_count и сбрасывает *ptrcount в 0.
- * Возвращает число записанных событий, 0 для пустого буфера
- * или -1 при ошибке работы с архивом.
- */
 static int flush_buffer(const Event *ptrbuffer, int *ptrcount,
 	int *ptrduplicate_count, int *ptrarchived_count) {
-	int written_count;	/* Число записей, сохранённых в архив. */
+	int written_count;	
 
 	if (*ptrcount == 0) {
 		return 0;
