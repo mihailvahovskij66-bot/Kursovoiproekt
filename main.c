@@ -5,6 +5,7 @@
  * Обрабатывает сообщения, отбрасывает дубликаты в буфере,
  * сохраняет записи в архив и выводит статистику.
  */
+#define _CRT_SECURE_NO_WARNINGS
 
 #include <errno.h>
 #include <limits.h>
