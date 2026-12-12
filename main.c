@@ -6,16 +6,13 @@
  * сохраняет записи в архив и выводит статистику.
  */
 
-#ifdef _MSC_VER
-#define _CRT_SECURE_NO_WARNINGS
-#endif
-
 #include <errno.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#define _CRT_SECURE_NO_WARNINGS
 #define ARCHIVE_FILE "archive.txt"
 #define MAX_HOUR 23
 #define MAX_MINUTE 59
@@ -34,10 +31,10 @@ typedef struct event {
 } Event;
 int is_duplicate(const Event *ptrbuffer, int count, Event current);
 int archive_events(const Event *ptrbuffer, int count);
-static int flush_buffer(const Event *ptrbuffer, int *ptrcount,
+int flush_buffer(const Event *ptrbuffer, int *ptrcount,
 	int *ptrduplicate_count, int *ptrarchived_count);
-static int parse_event(const char *ptrline, Event *ptrevent);
-static int parse_int_field(const char *ptrstart, const char *ptrend,
+int parse_event(const char *ptrline, Event *ptrevent);
+int parse_int_field(const char *ptrstart, const char *ptrend,
 	int *ptrvalue);
 
 /*
