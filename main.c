@@ -198,7 +198,7 @@ int main(void) {
  * проверяются целые числа и длина имени узла.
  * Возвращает 1 при успешном разборе, 0 при нарушении формата.
  */
-static int parse_event(const char *ptrline, Event *ptrevent) {
+int parse_event(const char *ptrline, Event *ptrevent) {
 	int time_end;		
 	int node_start;		
 	int node_end;		
@@ -245,7 +245,7 @@ static int parse_event(const char *ptrline, Event *ptrevent) {
  * При успехе записывает результат по указателю ptrvalue и возвращает 1.
  * При ошибке возвращает 0.
  */
-static int parse_int_field(const char *ptrstart, const char *ptrend,
+int parse_int_field(const char *ptrstart, const char *ptrend,
 	int *ptrvalue) {
 	char *ptrtail;	
 	long value;	
@@ -326,7 +326,7 @@ int archive_events(const Event *ptrbuffer, int count) {
  * Возвращает число записанных событий, 0 для пустого буфера,
  * -1 при ошибке архивации.
  */
-static int flush_buffer(const Event *ptrbuffer, int *ptrcount,
+int flush_buffer(const Event *ptrbuffer, int *ptrcount,
 	int *ptrduplicate_count, int *ptrarchived_count) {
 	int written_count;	
 
